@@ -33,38 +33,41 @@ relH = CylinderParameters.relative_height;
 relD = CylinderParameters.relative_distance_along_subbranch;
 cDir = CylinderParameters.compass_direction;
 
-% Leaf areas to be generated on cylinders
-areaMissingPerCyl = cylinderCandidateLeafArea;
-
 % Initialize output vectors
 leafScaleFactors = zeros(10000,3);
 leafParent = zeros(10000,1);
+nLeaves = 0;
 
-% Initialize loop variables
-iLeaf = 0;
-iCyl = 1;
-targetReached = 0;
-while targetReached == 0
-    % Leaf size distribution parameters for cylinder
+for iCyl = 1:nCyl
+    % Leaf area still to be generated on the cylinder
+    areaMissing = cylinderCandidateLeafArea(iCyl);
+    if areaMissing <= 0
+        continue
+    end
+
+    % Leaf size distribution parameters and mean leaf area for the cylinder
     params = fun_param(relH(iCyl),relD(iCyl),cDir(iCyl));
-    % Mean leaf
     switch dType
         case 'constant'
-            meanArea = params;
+            meanArea = params(1);
         case 'uniform'
-            meanArea = (params(2)-params(1))/2;
+            meanArea = (params(1)+params(2))/2;
         case 'normal'
             meanArea = params(1);
     end
 
-    % Add leaf if necessary
-    if areaMissingPerCyl(iCyl) >= meanArea
-        % Increment leaf count
-        iLeaf = iLeaf + 1;
+    while areaMissing > 0
+        % If less than one mean leaf is missing, add a last leaf with a
+        % probability equal to the missing fraction. This way small budgets
+        % are not lost, and the expected leaf area equals the budget.
+        if areaMissing < meanArea && rand(1) >= areaMissing/meanArea
+            break
+        end
+
         % Sample leaf size
         switch dType
             case 'constant'
-                sampledArea = params;
+                sampledArea = params(1);
             case 'uniform'
                 sampledArea = (params(2)-params(1))*rand(1) + params(1);
             case 'normal'
@@ -74,25 +77,24 @@ while targetReached == 0
                     sampledArea = sqrt(params(2))*randn(1) + params(1);
                 end
         end
-        leafScaleFactors(iLeaf,:) = sqrt(sampledArea/baseArea)*ones(1,3);
-        leafParent(iLeaf) = iCyl;
-        areaMissingPerCyl(iCyl) = areaMissingPerCyl(iCyl) - sampledArea;
-    else
-        iCyl = iCyl + 1;
-    end
 
-    % Check if target area is reached
-    if iCyl == nCyl && areaMissingPerCyl(end) < meanArea
-        targetReached = 1;
-        nLeaves = iLeaf;
-    end
-    
-    % Extend output variables if necessary
-    if iLeaf >= size(leafScaleFactors,1) && targetReached == 0
-        leafScaleFactors = [leafScaleFactors; zeros(10000,3)]; %#ok<AGROW>
-        leafParent       = [leafParent;       zeros(10000,1)]; %#ok<AGROW>
+        % Extend output variables if necessary
+        nLeaves = nLeaves + 1;
+        if nLeaves > size(leafScaleFactors,1)
+            leafScaleFactors = [leafScaleFactors; zeros(10000,3)]; %#ok<AGROW>
+            leafParent       = [leafParent;       zeros(10000,1)]; %#ok<AGROW>
+        end
+        leafScaleFactors(nLeaves,:) = sqrt(sampledArea/baseArea)*ones(1,3);
+        leafParent(nLeaves) = iCyl;
+
+        % The last, randomly added leaf completes the cylinder
+        if areaMissing < meanArea
+            break
+        end
+        areaMissing = areaMissing - sampledArea;
     end
 end
+
 % Remove empty rows from the end of output vector
 leafScaleFactors = leafScaleFactors(1:nLeaves,:);
 leafParent       = leafParent(1:nLeaves,:);
