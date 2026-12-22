@@ -13,13 +13,14 @@
 % You should have received a copy of the GNU General Public License
 % along with LeafGen.  If not, see <https://www.gnu.org/licenses/>.
 
-function [leafDir,leafNor,petioleS,petioleE] = sample_leaf_orientations(...
-                                              CylinderParameters, ...
-                                              leafParent, ...
-                                              TargetDistributions, ...
-                                              LeafProperties, ...
-                                              PetiolegDirectionDistribution,...
-                                              Phyllotaxis)
+function [leafDir,leafNor,petioleS,petioleE,keptLeaves] = ...
+    sample_leaf_orientations(...
+        CylinderParameters, ...
+        leafParent, ...
+        TargetDistributions, ...
+        LeafProperties, ...
+        PetiolegDirectionDistribution,...
+        Phyllotaxis)
 
 % Petiole length limits
 petioleLengthLimits = LeafProperties.petioleLengthLimits;
@@ -29,6 +30,7 @@ leafDir = zeros(nLeavesTotal,3);
 leafNor = zeros(nLeavesTotal,3);
 petioleS   = zeros(nLeavesTotal,3);
 petioleE   = zeros(nLeavesTotal,3);
+keptLeaves = zeros(nLeavesTotal,1);
 iLeaf = 1;
 for iCyl = 1:length(CylinderParameters.relative_height)
     % Number of leaves on cylinder
@@ -86,6 +88,11 @@ for iCyl = 1:length(CylinderParameters.relative_height)
                               ps + CylinderParameters.start_point(iCyl,:);
         petioleE(iLeaf:(iLeaf+(nLeavesAdded-1)),:) = ...
                               pe + CylinderParameters.start_point(iCyl,:);
+        
+        % Store which of the input leaves were placed on the cylinder
+        cylLeaves = find(leafParent == iCyl);
+        keptLeaves(iLeaf:(iLeaf+(nLeavesAdded-1))) = ...
+            cylLeaves(1:nLeavesAdded);
 
         % Compute the index of the next leaf
         iLeaf = iLeaf + nLeavesAdded;
@@ -100,6 +107,7 @@ if iLeaf <= nLeavesTotal
     leafNor  = leafNor(1:endIndex,:);
     petioleS = petioleS(1:endIndex,:);
     petioleE = petioleE(1:endIndex,:);
+    keptLeaves = keptLeaves(1:endIndex);
 end
 
 end

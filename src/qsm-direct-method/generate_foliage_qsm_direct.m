@@ -190,19 +190,24 @@ cylinderCandidateLeafArea = candidateArea*relativeCylinderLeafArea;
                                                 cylinderCandidateLeafArea);
 
 %% Sample leaf orientations
-[leafDir,leafNormal,petioleStart,petioleEnd] = sample_leaf_orientations(...
-                                             CylinderParameters,...
-                                             leafParentPP,...
-                                             TargetDistributions,...
-                                             LeafProperties,...
-                                             PetioleDirectionDistribution,...
-                                             Phyllotaxis);
+[leafDir,leafNormal,petioleStart,petioleEnd,keptLeaves] = ...
+    sample_leaf_orientations(...
+        CylinderParameters,...
+        leafParentPP,...
+        TargetDistributions,...
+        LeafProperties,...
+        PetioleDirectionDistribution,...
+        Phyllotaxis);
+
+% Leave out the leaves that did not fit on their cylinder (phyllotaxis)
+leafScaleFactors = leafScaleFactors(keptLeaves,:);
+leafParentPP     = leafParentPP(keptLeaves);
 
 %% Randomize the order of leaves
 
-randOrder = randperm(min([size(leafScaleFactors,1), size(petioleEnd,1)]));
+randOrder = randperm(size(leafScaleFactors,1));
 leafScaleFactors = leafScaleFactors(randOrder,:);
-leafParent       = leafParentPP(randOrder,:);
+leafParentPP     = leafParentPP(randOrder);
 leafDir          = leafDir(randOrder,:);
 leafNormal       = leafNormal(randOrder,:);
 petioleStart     = petioleStart(randOrder,:);
@@ -221,10 +226,7 @@ Leaves = LeafModelTriangle(LeafProperties.vertices, ...
 
 % Set the correct leaf parent cylinder indices (i.e. indices before
 % pre-processing of cylinders)
-leafParent = zeros(size(leafParentPP));
-for iLeaf = 1:size(leafScaleFactors,1)
-    leafParent(iLeaf) = originalIndex(leafParentPP(iLeaf));
-end
+leafParent = originalIndex(leafParentPP);
 
 % Add leaves to the model
 if intersectionPrevention == true
@@ -247,5 +249,11 @@ end
 
 % Trim excess rows
 Leaves.trim_slack;
+
+% Display a warning if generated leaf area is lower than target leaf area
+if Leaves.leaf_area < 0.99*totalLeafArea
+    warning('Final leaf area %.2f m^2 is below the target %.2f m^2.', ...
+            Leaves.leaf_area,totalLeafArea)
+end
 
 end
