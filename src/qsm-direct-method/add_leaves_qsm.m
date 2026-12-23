@@ -19,7 +19,7 @@ function Leaves = add_leaves_qsm(QSM,Leaves,leafScaleFactors,leafParent,...
 
 %% Maximum leaf scaling and petiole length
 maxLeafSize = max(max(leafScaleFactors))*max(Leaves.base_dimensions);
-maxPetioleLen = max(sum((petioleEnd-petioleStart).^2,2));
+maxPetioleLen = max(sqrt(sum((petioleEnd-petioleStart).^2,2)));
 
 %% Voxelization parameters
 
