@@ -141,7 +141,7 @@ else % Assuming stem to be the z-axis
                          + Leaves.base_area*Leaves.leaf_scale(iLeaf,2).^2;
             continue
         end
-        edgeValue = norm(probePoints(edgeIndex,:));
+        edgeValue = norm(probePoints(edgeIndex,1:2));
         % The relative horizontal distance from the stem
         stemToLeaf = [leafStartPoints(iLeaf,1:2) 0];
         leafRelDis(iLeaf) = norm(stemToLeaf)/edgeValue;
