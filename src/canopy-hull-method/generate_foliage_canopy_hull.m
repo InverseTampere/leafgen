@@ -203,7 +203,7 @@ switch dTypeLODinc
         % Beta distribution density function
         f_inc = @(x,p) fun_beta(2*x/pi,p(1),p(2));
         % Inverse of cumulative density function
-        F_inc_inv = @(y,p) (pi/2)*betaincinv(y,p);
+        F_inc_inv = @(y,p) (pi/2)*betaincinv(y,p(1),p(2));
         % Set sampling type to inverse sampling
         lod_inc_sampling = 'inverse sampling';
     case 'constant'
@@ -381,9 +381,16 @@ while leafArea < candidateArea
     hLeaf = (leafStartPoints(iLeaf,3)-zMin)/(zMax-zMin);
     % Leaf compass direction value
     cLeaf = xyz_to_compass_dir(leafStartPoints(iLeaf,:),stemCoordinates);
-    % Leaf distance from stem value
-    dLeaf = stem_to_alphashape_edge(aShape,hLeaf,cLeaf,maxHorzDist, ...
-                                    zMin,zMax,stemCoordinates);
+    % Relative leaf distance from stem: 0 at the stem, 1 at the hull edge
+    edgeDistance = stem_to_alphashape_edge(aShape,hLeaf,cLeaf,maxHorzDist, ...
+                                           zMin,zMax,stemCoordinates);
+    stemXY = interp1(stemCoordinates(:,3),stemCoordinates(:,1:2), ...
+                     leafSP(3),'linear','extrap');
+    if edgeDistance > 0
+        dLeaf = min(norm(leafSP(1:2)-stemXY)/edgeDistance,1);
+    else
+        dLeaf = 1; % stem is outside the hull at this height
+    end
 
     % Sampling leaf normal orientation with LOD
     % Leaf inclination angle
