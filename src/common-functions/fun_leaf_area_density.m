@@ -126,19 +126,19 @@ nCylinders = length(relativeHeight);
 %% Bins for distribution of leaf area
 
 % Heightwise bins for distributing leaf area
-if isfield(TargetDist,'nBins_h')
+if isfield(TargetDist,'nBinsLADDh')
     nBinsH = TargetDist.nBinsLADDh;
 else
     nBinsH = 10;
 end
 % Distancewise bins for distributing leaf area
-if isfield(TargetDist,'nBins_d')
+if isfield(TargetDist,'nBinsLADDd')
     nBinsD = TargetDist.nBinsLADDd;
 else
     nBinsD = 10;
 end
 % Directionwise bins for distributing leaf area
-if isfield(TargetDist,'nBins_c')
+if isfield(TargetDist,'nBinsLADDc')
     nBinsC = TargetDist.nBinsLADDc;
 else
     nBinsC = 10;
