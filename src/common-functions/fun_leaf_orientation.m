@@ -305,7 +305,7 @@ for iLeaf = 1:nLeaves
     % If the phyllotaxis pattern has multiple leaves per node, add them, if
     % there is room left
     phylAdded = 0;
-    nLeavesLeft = nLeaves - 1;
+    nLeavesLeft = nLeaves - iLeaf;
     if Phyllotaxis.flag == true
     if Phyllotaxis.nNodeLeaves > 1 && nLeavesLeft > 0
         leavesToAdd = min([nLeavesLeft, Phyllotaxis.nNodeLeaves-1]);
