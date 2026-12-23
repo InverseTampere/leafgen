@@ -249,7 +249,7 @@ for iCyl = 1:nCyl
             % Check if combined length is still under minimum length
             if lengthType == "absolute"
                 combLenUnderMin = (combLen < lMin);
-            elseif lengthType == "branch relative"
+            elseif lengthType == "relative branch"
                 combLenUnderMin = (combLen/branchLength < lMin);
             end
             % Update branch index of the next cylinder
@@ -271,7 +271,7 @@ for iCyl = 1:nCyl
         newRelativeHeight(newInd)   = (newMidPoint(3)-minHeight) ...
                                       /(maxHeight-minHeight);
         newRelativePosition(newInd) = relativePosition(ii);
-        newBranchOrder(newInd)      = biCyl;
+        newBranchOrder(newInd)      = branchOrder(iCyl);
         newCylAxis(newInd,:)        = newAxis;
         newCylLength(newInd)        = newLength;
         newCylRadius(newInd)        = newRadius;
